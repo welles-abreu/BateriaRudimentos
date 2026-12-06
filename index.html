@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
   <title>DrumPad Academy — Mestre dos Rudimentos</title>
   <style>
     :root {
@@ -31,6 +32,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -38,10 +44,22 @@
       color: var(--text-main);
       font-family: var(--font-sans);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
       user-select: none;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.drawer-open {
+      overflow: hidden;
+    }
+
+    button,
+    input[type="range"],
+    .pad-circle-outer {
+      touch-action: manipulation;
     }
 
     /* TOP HEADER / GAMIFICATION BAR */
@@ -49,18 +67,54 @@
       background: linear-gradient(90deg, #101520 0%, #171f30 100%);
       border-bottom: 1px solid var(--border-subtle);
       padding: 12px 24px;
+      padding-left: max(24px, env(safe-area-inset-left, 0px));
+      padding-right: max(24px, env(safe-area-inset-right, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
       flex-wrap: wrap;
-      z-index: 20;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .btn-menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 40px;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-menu-toggle:hover,
+    .btn-menu-toggle:active {
+      border-color: var(--hand-right);
+      background: var(--bg-card-hover);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -179,6 +233,23 @@
       }
     }
 
+    /* DRAWER BACKDROP (TABLET & MOBILE) */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.visible {
+      display: block;
+      opacity: 1;
+    }
+
     /* SIDEBAR */
     aside.sidebar {
       background: var(--bg-panel);
@@ -189,12 +260,30 @@
       overflow: hidden;
     }
 
-    @media (max-width: 1024px) {
-      aside.sidebar {
-        max-height: 440px;
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-      }
+    .btn-close-drawer {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sidebar-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-title-row h2 {
+      flex: 1;
     }
 
     .sidebar-header {
@@ -457,8 +546,35 @@
     .ex-actions-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .btn-nav-ex {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 40px;
+      transition: all 0.15s;
+    }
+
+    .btn-nav-ex:hover {
+      border-color: var(--hand-right);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-nav-ex:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     .btn-mastered {
@@ -1214,6 +1330,464 @@
       pointer-events: none;
       z-index: 999;
     }
+
+    /* ================================================================
+     * RESPONSIVE DESIGN — TABLET (<= 1024px) & MOBILE (<= 640px)
+     * ================================================================ */
+    @media (max-width: 1024px) {
+      header.top-bar {
+        padding: 10px 16px;
+        gap: 12px;
+      }
+
+      .btn-menu-toggle {
+        display: inline-flex;
+      }
+
+      .btn-close-drawer {
+        display: inline-flex;
+      }
+
+      .app-layout {
+        grid-template-columns: 1fr;
+        min-height: calc(100dvh - 64px);
+      }
+
+      /* Sidebar se transforma em Drawer deslizante no Tablet e Celular */
+      aside.sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(88vw, 380px);
+        max-height: 100dvh;
+        height: 100dvh;
+        z-index: 100;
+        border-right: 1px solid var(--border-subtle);
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.7);
+        transform: translateX(-105%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      aside.sidebar.open {
+        transform: translateX(0);
+      }
+
+      .exercise-item {
+        padding: 12px 14px;
+        font-size: 0.86rem;
+      }
+
+      main.stage {
+        max-height: none;
+        padding: 16px;
+        gap: 14px;
+      }
+
+      /* Tablet HUD: Compasso + Contador lado a lado, explicação abaixo */
+      .rhythm-hud {
+        grid-template-columns: 190px 1fr;
+        gap: 12px;
+      }
+
+      .rhythm-hud .hud-box:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      .pad-circle-outer {
+        width: 184px;
+        height: 184px;
+      }
+
+      .drumstick-wrap {
+        width: 132px;
+        height: 132px;
+      }
+
+      /* Tablet Controls Deck */
+      .controls-deck {
+        grid-template-columns: 1.25fr 1fr;
+        gap: 16px;
+      }
+
+      .transport-buttons {
+        grid-column: 1 / -1;
+      }
+
+      .mixer-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .vol-channel {
+        min-width: 0;
+      }
+
+      .pedagogy-grid {
+        grid-template-columns: 1fr 270px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .controls-deck {
+        grid-template-columns: 1fr;
+      }
+
+      .pedagogy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header.top-bar {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .brand-row {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .brand {
+        gap: 10px;
+        flex: 1;
+      }
+
+      .brand-logo {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+
+      .brand-title h1 {
+        font-size: 0.96rem;
+        line-height: 1.15;
+      }
+
+      .brand-title span {
+        display: none;
+      }
+
+      .btn-menu-toggle {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        min-height: 36px;
+      }
+
+      .player-stats {
+        width: 100%;
+        gap: 10px;
+        justify-content: space-between;
+      }
+
+      .rank-badge {
+        padding: 5px 10px;
+        gap: 7px;
+      }
+
+      .rank-icon {
+        font-size: 1rem;
+      }
+
+      .rank-label {
+        font-size: 0.58rem;
+      }
+
+      .rank-name {
+        font-size: 0.76rem;
+      }
+
+      .xp-box {
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .xp-top {
+        font-size: 0.7rem;
+      }
+
+      main.stage {
+        padding: 12px 12px 24px;
+        gap: 12px;
+      }
+
+      /* Banner do Exercício no Celular */
+      .exercise-banner {
+        padding: 14px;
+        gap: 12px;
+        border-radius: 12px;
+      }
+
+      .ex-main-title {
+        font-size: 1.12rem;
+        line-height: 1.25;
+      }
+
+      .ex-objective {
+        font-size: 0.82rem;
+      }
+
+      .ex-actions-right {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+      }
+
+      .btn-mastered {
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        min-height: 42px;
+      }
+
+      .btn-nav-ex {
+        padding: 10px 12px;
+        min-height: 42px;
+      }
+
+      /* HUD Rítmico Compacto no Celular */
+      .rhythm-hud {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .hud-box {
+        padding: 12px;
+      }
+
+      .time-sig-box {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+      }
+
+      .time-sig-box .time-sig-label {
+        margin-bottom: 0;
+        font-size: 0.65rem;
+      }
+
+      .time-sig-display {
+        font-size: 1.85rem;
+      }
+
+      .subdiv-name {
+        margin-top: 0;
+        font-size: 0.74rem;
+        text-align: right;
+      }
+
+      .beat-slots {
+        padding: 6px 8px;
+        gap: 5px;
+        min-height: 44px;
+      }
+
+      .beat-pill {
+        min-width: 28px;
+        height: 30px;
+        padding: 0 6px;
+        font-size: 0.76rem;
+        border-radius: 6px;
+      }
+
+      /* Arena dos Pads Lado a Lado no Celular */
+      .pads-arena {
+        padding: 14px 10px;
+        gap: 14px;
+        border-radius: 14px;
+      }
+
+      .dual-pads-grid {
+        gap: 10px;
+        padding: 2px 0;
+      }
+
+      .pad-station {
+        gap: 8px;
+      }
+
+      .pad-hand-title {
+        font-size: 0.76rem;
+        letter-spacing: 0.01em;
+        text-align: center;
+      }
+
+      .pad-circle-outer {
+        width: clamp(124px, 40vw, 166px);
+        height: clamp(124px, 40vw, 166px);
+        border-width: 5px;
+      }
+
+      .pad-letter {
+        font-size: clamp(2rem, 8.5vw, 2.7rem);
+      }
+
+      .pad-dynamic-tag {
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
+      }
+
+      .drumstick-wrap {
+        width: 72%;
+        height: 72%;
+      }
+
+      .pad-station.left .drumstick-wrap {
+        top: -10%;
+        left: -10%;
+      }
+
+      .pad-station.right .drumstick-wrap {
+        top: -10%;
+        right: -10%;
+      }
+
+      /* Grade de Manulação Musical no Celular */
+      .sticking-header {
+        font-size: 0.72rem;
+      }
+
+      .legend-items {
+        gap: 8px 12px;
+        font-size: 0.68rem;
+      }
+
+      .sticking-grid {
+        grid-template-columns: repeat(var(--mobile-cols, 4), minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px 8px;
+      }
+
+      .note-cell {
+        min-height: 66px;
+        padding: 6px 2px;
+        border-radius: 8px;
+      }
+
+      .note-accent-mark {
+        font-size: 0.78rem;
+        height: 13px;
+      }
+
+      .note-hand {
+        font-size: 1.12rem;
+      }
+
+      .grace-prefix {
+        font-size: 0.64rem;
+      }
+
+      .note-count {
+        font-size: 0.64rem;
+      }
+
+      /* Controles Touch-Friendly no Celular */
+      .controls-deck {
+        padding: 14px;
+        gap: 14px;
+        border-radius: 12px;
+      }
+
+      .transport-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+
+      .btn-play {
+        grid-column: 1 / -1;
+        justify-content: center;
+        width: 100%;
+        min-height: 48px;
+        font-size: 1rem;
+      }
+
+      .btn-toggle {
+        justify-content: center;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.72rem;
+        min-height: 42px;
+        flex-direction: column;
+        gap: 3px;
+        line-height: 1.15;
+      }
+
+      .bpm-readout {
+        font-size: 1.2rem;
+      }
+
+      .btn-bpm-preset {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+        min-height: 32px;
+      }
+
+      .btn-step-bpm {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      input[type="range"] {
+        height: 8px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+      }
+
+      .master-tip-card {
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .master-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+
+      .master-content p {
+        font-size: 0.83rem;
+      }
+
+      .speed-ladder-card {
+        padding: 12px 14px;
+      }
+
+      .countin-number {
+        font-size: 4rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-title h1 {
+        font-size: 0.88rem;
+      }
+
+      .pad-hand-title {
+        font-size: 0.7rem;
+      }
+
+      .btn-bpm-preset {
+        padding: 5px 6px;
+        font-size: 0.66rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1221,11 +1795,17 @@
 
   <!-- TOP HEADER -->
   <header class="top-bar">
-    <div class="brand">
-      <div class="brand-logo">🥁</div>
-      <div class="brand-title">
-        <h1>DrumPad Academy — Mestre dos Rudimentos</h1>
-        <span>Treinador Interativo de Baquetas, Dinâmica e Precisão Rítmica</span>
+    <div class="brand-row">
+      <button class="btn-menu-toggle" id="btnOpenDrawer" aria-label="Abrir menu de rudimentos" title="Abrir Currículo (100 Rudimentos)">
+        <span>☰</span>
+        <span>Currículo</span>
+      </button>
+      <div class="brand">
+        <div class="brand-logo">🥁</div>
+        <div class="brand-title">
+          <h1>DrumPad Academy — Mestre dos Rudimentos</h1>
+          <span>Treinador Interativo de Baquetas, Dinâmica e Precisão Rítmica</span>
+        </div>
       </div>
     </div>
 
@@ -1250,15 +1830,21 @@
     </div>
   </header>
 
+  <!-- BACKDROP DO MENU MOBILE / TABLET -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
   <!-- MAIN APPLICATION -->
   <div class="app-layout">
     <!-- SIDEBAR: 10 MODULES x 10 EXERCISES -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebarDrawer" aria-label="Currículo de Rudimentos">
       <div class="sidebar-header">
-        <h2>
-          <span>Currículo (100 Rudimentos)</span>
-          <span id="filteredCount" style="font-size:0.75rem;color:var(--hand-right)">10 Módulos</span>
-        </h2>
+        <div class="sidebar-title-row">
+          <h2>
+            <span>Currículo (100 Rudimentos)</span>
+            <span id="filteredCount" style="font-size:0.75rem;color:var(--hand-right)">10 Módulos</span>
+          </h2>
+          <button class="btn-close-drawer" id="btnCloseDrawer" aria-label="Fechar menu">✕</button>
+        </div>
         <input
           type="text"
           id="searchInput"
@@ -1285,10 +1871,12 @@
         </div>
 
         <div class="ex-actions-right">
+          <button class="btn-nav-ex" id="btnPrevEx" title="Exercício anterior">◀</button>
           <button class="btn-mastered" id="btnMastered" title="Marcar este exercício como dominado">
             <span id="masteredIcon">☆</span>
             <span id="masteredText">Marcar como Dominado</span>
           </button>
+          <button class="btn-nav-ex" id="btnNextEx" title="Próximo exercício">▶</button>
         </div>
       </section>
 
@@ -1645,7 +2233,7 @@
           {
             id: "2-03",
             name: "Deslocamento de Acento para o 'e'",
-            nick: "Solavanco naEsquerda",
+            nick: "Solavanco na Esquerda",
             timeSig: "4/4",
             subdivLabel: "Semicolcheias (4 por tempo)",
             stepsPerBeat: 4,
@@ -2663,7 +3251,7 @@
             counts: ["1", "e", "&", "a", "2", "e", "&", "a", "3", "e", "&", "a", "4", "e", "&", "a"],
             pattern: ["D", "D", "E", "E", "D", "D", "E", "E", ">D", "-", "-", "-", ">E", "-", ">D", "-"],
             bpmTargets: [60, 92, 125],
-            objective: "Sustentar 4 pares de toplos (8 semicolcheias inteiras nos tempos 1 e 2) resolvendo no 9º toque no Tempo 3.",
+            objective: "Sustentar 4 pares de duplos (8 semicolcheias inteiras nos tempos 1 e 2) resolvendo no 9º toque no Tempo 3.",
             tip: "Conte os pulsos principais ('1 e & a 2 e & a 3!') em vez de tentar contar de 1 até 9 rapidamente."
           },
           {
@@ -3519,6 +4107,32 @@
       document.getElementById("filteredCount").textContent = `${visibleModules} Módulo(s)`;
     }
 
+    function getAllExercisesFlat() {
+      const list = [];
+      CURRICULUM_MODULES.forEach((mod) => {
+        mod.exercises.forEach((ex) => list.push(ex));
+      });
+      return list;
+    }
+
+    function openDrawer() {
+      const drawer = document.getElementById("sidebarDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      if (!drawer || !backdrop) return;
+      drawer.classList.add("open");
+      backdrop.classList.add("visible");
+      document.body.classList.add("drawer-open");
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById("sidebarDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      if (!drawer || !backdrop) return;
+      drawer.classList.remove("open");
+      backdrop.classList.remove("visible");
+      document.body.classList.remove("drawer-open");
+    }
+
     function selectExercise(exId) {
       const wasPlaying = appState.isPlaying;
       if (wasPlaying) stopPlayback();
@@ -3532,11 +4146,24 @@
 
       renderExerciseStage();
       renderSidebar(document.getElementById("searchInput").value);
+
+      // Fecha drawer automaticamente no celular e tablet após escolher exercício
+      if (window.innerWidth <= 1024) {
+        closeDrawer();
+      }
     }
 
     function renderExerciseStage() {
       const { mod, ex } = getCurrentExercise();
       const tsInfo = getTimeSignatureInfo(ex);
+
+      // Atualiza estado dos botões Anterior / Próximo
+      const allExs = getAllExercisesFlat();
+      const currentIdx = allExs.findIndex((item) => item.id === ex.id);
+      const btnPrev = document.getElementById("btnPrevEx");
+      const btnNext = document.getElementById("btnNextEx");
+      if (btnPrev) btnPrev.disabled = currentIdx <= 0;
+      if (btnNext) btnNext.disabled = currentIdx === -1 || currentIdx >= allExs.length - 1;
 
       // Banner superior
       document.getElementById("exModuleBadge").textContent = `Módulo ${mod.id} • #${ex.id}`;
@@ -3582,6 +4209,17 @@
     function renderStickingGrid(ex, tsInfo) {
       const gridEl = document.getElementById("stickingGrid");
       gridEl.innerHTML = "";
+
+      // Define agrupamento de colunas musical no celular conforme o compasso/subdivisão
+      let mobileCols = 4;
+      if (ex.pattern.length === 10) {
+        mobileCols = 5; // 5/4 colcheias (2 linhas de 5)
+      } else if (tsInfo.stepsPerMainBeat === 3 || tsInfo.stepsPerMainBeat === 6) {
+        mobileCols = 3; // Tercinas, 6/8, 12/8 e Sextinas agrupadas em blocos de 3
+      } else if (ex.pattern.length <= 4) {
+        mobileCols = ex.pattern.length;
+      }
+      gridEl.style.setProperty("--mobile-cols", mobileCols);
 
       ex.pattern.forEach((rawToken, idx) => {
         const parsed = parseNoteToken(rawToken, appState.invertHands);
@@ -3794,20 +4432,47 @@
         renderSidebar(e.target.value);
       });
 
-      // Toque Manual Interativo nos Pads (Mouse / Touch)
-      document.getElementById("padLeft").addEventListener("pointerdown", () => {
+      // Menu Drawer Mobile / Tablet
+      document.getElementById("btnOpenDrawer").addEventListener("click", openDrawer);
+      document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+      document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1024) closeDrawer();
+      });
+
+      // Navegação Rápida Anterior / Próximo Exercício
+      document.getElementById("btnPrevEx").addEventListener("click", () => {
+        const allExs = getAllExercisesFlat();
+        const idx = allExs.findIndex((item) => item.id === appState.selectedExId);
+        if (idx > 0) selectExercise(allExs[idx - 1].id);
+      });
+      document.getElementById("btnNextEx").addEventListener("click", () => {
+        const allExs = getAllExercisesFlat();
+        const idx = allExs.findIndex((item) => item.id === appState.selectedExId);
+        if (idx !== -1 && idx < allExs.length - 1) selectExercise(allExs[idx + 1].id);
+      });
+
+      // Toque Manual Interativo nos Pads (Mouse / Multi-Touch)
+      document.getElementById("padLeft").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
         ensureAudioContext();
         triggerPadSound(audioCtx.currentTime, "normal", "E");
         animatePadHit("E", "normal");
       });
-      document.getElementById("padRight").addEventListener("pointerdown", () => {
+      document.getElementById("padRight").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
         ensureAudioContext();
         triggerPadSound(audioCtx.currentTime, "normal", "D");
         animatePadHit("D", "normal");
       });
 
-      // Atalhos de Teclado: [Espaço] = Play/Stop, [A]/[Seta Esq] = Pad E, [L]/[Seta Dir] = Pad D
+      // Atalhos de Teclado: [Esc] = Fechar Menu, [Espaço] = Play/Stop, [A]/[Seta Esq] = Pad E, [L]/[Seta Dir] = Pad D
       window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDrawer();
+          return;
+        }
         if (document.activeElement === document.getElementById("searchInput")) return;
 
         if (e.code === "Space") {
