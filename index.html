@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DrumPad Academy — Mestre dos Rudimentos</title>
+  <meta name="description" content="Treinador interativo gratuito com 100 rudimentos de bateria para coordenação das mãos, manulação R/L, acentuação e controle de velocidade." />
+  <link rel="canonical" href="https://welles-abreu.github.io/BateriaRudimentos/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DrumPad Academy — Mestre dos Rudimentos" />
+  <meta property="og:description" content="Treinador interativo gratuito com 100 rudimentos de bateria para coordenação das mãos, manulação R/L, acentuação e controle de velocidade." />
+  <meta property="og:url" content="https://welles-abreu.github.io/BateriaRudimentos/" />
+  <meta property="og:locale" content="pt_BR" />
   <style>
     :root {
       --bg-deep: #0b0e14;
@@ -41,8 +49,23 @@
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
-      user-select: none;
     }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 16px;
+      z-index: 99999;
+      background: var(--accent-gold);
+      color: #0b0e14;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus { top: 12px; }
+    :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
 
     /* TOP HEADER / GAMIFICATION BAR */
     header.top-bar {
@@ -1220,6 +1243,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
   <canvas id="confettiCanvas"></canvas>
 
   <!-- TOP HEADER -->
@@ -1273,7 +1297,7 @@
     </aside>
 
     <!-- CENTRAL STAGE -->
-    <main class="stage">
+    <main id="main-content" class="stage">
       <!-- EXERCISE HEADER -->
       <section class="exercise-banner">
         <div class="ex-meta-left">
@@ -4012,11 +4036,11 @@
 
   function setGoogTransCookie(val) {
     if (val) {
-      document.cookie = 'googtrans=' + val + ';path=/';
-      document.cookie = 'googtrans=' + val + ';domain=' + location.hostname + ';path=/';
+      document.cookie = 'googtrans=' + val + ';path=/;SameSite=Lax';
+      document.cookie = 'googtrans=' + val + ';domain=' + location.hostname + ';path=/;SameSite=Lax';
     } else {
-      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
-      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;domain=' + location.hostname + ';path=/';
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
+      document.cookie = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;domain=' + location.hostname + ';path=/;SameSite=Lax';
     }
   }
 
@@ -4206,7 +4230,19 @@
       if (!info) return;
       const wLbl = lang === 'en' ? 'What it’s for:' : 'Para que serve:';
       const hLbl = lang === 'en' ? 'How to use:' : 'Como usar:';
-      tipBox.innerHTML = `<strong>${info.t}</strong><div><span class="lbl">${wLbl}</span> ${info.w}</div><div><span class="lbl">${hLbl}</span> ${info.h}</div>`;
+      const strong = document.createElement('strong');
+      strong.textContent = info.t;
+      const d1 = document.createElement('div');
+      const s1 = document.createElement('span');
+      s1.className = 'lbl';
+      s1.textContent = wLbl + ' ';
+      d1.append(s1, document.createTextNode(info.w));
+      const d2 = document.createElement('div');
+      const s2 = document.createElement('span');
+      s2.className = 'lbl';
+      s2.textContent = hLbl + ' ';
+      d2.append(s2, document.createTextNode(info.h));
+      tipBox.replaceChildren(strong, d1, d2);
       tipBox.classList.remove('hidden');
       const r = tipBox.getBoundingClientRect();
       let left = x + 14, top = y + 14;
@@ -4259,5 +4295,11 @@
   }
 })();
 </script>
+<footer style="border-top:1px solid var(--border-subtle);background:var(--bg-panel);color:var(--text-muted);font-size:12px;padding:14px 24px;margin-top:auto;">
+  <div style="max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+    <span>DrumPad Academy — Mestre dos Rudimentos · Autor: <strong>Welles Matias de Abreu</strong></span>
+    <a href="https://welles-abreu.github.io/portal-bateria-iniciantes/" target="_blank" rel="noopener noreferrer" style="color:var(--accent-gold);text-decoration:none;">← Voltar ao Portal Bateria Zero</a>
+  </div>
+</footer>
 </body>
 </html>

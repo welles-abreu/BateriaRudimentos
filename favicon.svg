@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DrumPad Academy">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <rect x="12" y="20" width="40" height="24" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="18" y1="10" x2="29" y2="29" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+  <line x1="46" y1="10" x2="35" y2="29" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>
+</svg>
